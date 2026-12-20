@@ -1,0 +1,214 @@
+/**
+ * White-box SQL Feature, Constant & Boundary Extractor
+ */
+
+import { maskStringsAndComments, parseFlexibleDate } from './tsqlTranspiler.js';
+
+export function shiftIsoDate(isoStr, deltaDays) {
+  const parsed = parseFlexibleDate(isoStr);
+  if (!parsed) return isoStr;
+  const hasTime = isoStr.includes(':');
+  const timeTail = hasTime ? isoStr.slice(10) : '';
+  const dt = new Date(Date.UTC(parsed.year, parsed.month - 1, parsed.day + deltaDays));
+  const y = String(dt.getUTCFullYear()).padStart(4, '0');
+  const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(dt.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${d}${timeTail}`;
+}
+
+function stripTypeLengthsAndErrorCodes(maskedSql) {
+  let s = maskedSql;
+  s = s.replace(/\b(?:N?VARCHAR|NVACHAR|N?CHAR|DECIMAL|NUMERIC|FLOAT|DATETIME2)\s*\(\s*\d+(?:\s*,\s*\d+)?\s*\)/gi, ' ');
+  s = s.replace(/\bRAISERROR\s*\([^)]*\)/gi, ' ');
+  s = s.replace(/\bTOP\s*\(?\s*\d+\s*\)?(?:\s+WITH\s+TIES)?/gi, ' ');
+  return s;
+}
+
+export function extractSingleSqlTokens(rawSql) {
+  if (!rawSql || !rawSql.trim()) {
+    return { numbers: [], strings: [], dates: [], years: [], identifiers: [] };
+  }
+
+  const { masked, strings: rawQuotedStrings } = maskStringsAndComments(rawSql);
+  const strings = [];
+  const dates = [];
+  const years = new Set();
+
+  for (const q of rawQuotedStrings) {
+    const val = q.slice(1, -1).replace(/''/g, "'");
+    const parsedDate = parseFlexibleDate(val);
+    if (
+      parsedDate &&
+      /^(?:\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[-/]\d{1,2}[-/]\d{4})(?:\s+\d{1,2}:\d{2}(?::\d{2})?)?$/.test(
+        val.trim()
+      )
+    ) {
+      dates.push(parsedDate.iso);
+      if (parsedDate.year >= 1900 && parsedDate.year <= 2100) {
+        years.add(parsedDate.year);
+      }
+    } else {
+      strings.push(val);
+    }
+  }
+
+  const cleanedForNums = stripTypeLengthsAndErrorCodes(masked);
+  const numbersSet = new Set();
+  const numRegex = /(?:^|[^A-Za-z0-9_])(-?\d+(?:\.\d+)?)(?![A-Za-z0-9_])/g;
+  let m;
+  while ((m = numRegex.exec(cleanedForNums)) !== null) {
+    const num = Number(m[1]);
+    if (Number.isFinite(num)) {
+      numbersSet.add(num);
+      if (Number.isInteger(num) && num >= 1940 && num <= 2035) {
+        years.add(num);
+      }
+    }
+  }
+
+  const SQL_STOPWORDS = new Set([
+    'SELECT', 'DISTINCT', 'FROM', 'JOIN', 'INNER', 'LEFT', 'RIGHT', 'FULL', 'OUTER', 'CROSS',
+    'ON', 'WHERE', 'GROUP', 'BY', 'HAVING', 'ORDER', 'ASC', 'DESC', 'TOP', 'WITH', 'TIES',
+    'LIMIT', 'OFFSET', 'INTERSECT', 'EXCEPT', 'UNION', 'ALL', 'ANY', 'SOME', 'EXISTS', 'NOT',
+    'IN', 'BETWEEN', 'AND', 'OR', 'IS', 'NULL', 'LIKE', 'CASE', 'WHEN', 'THEN', 'ELSE', 'END',
+    'AS', 'COUNT', 'SUM', 'AVG', 'MIN', 'MAX', 'ISNULL', 'IFNULL', 'COALESCE', 'YEAR', 'MONTH',
+    'DAY', 'HOUR', 'MINUTE', 'QUARTER', 'DATEDIFF', 'DATEPART', 'CAST', 'CONVERT', 'DATE',
+    'RANK', 'DENSE_RANK', 'ROW_NUMBER', 'OVER', 'PARTITION', 'CREATE', 'ALTER', 'DROP',
+    'TABLE', 'DATABASE', 'USE', 'GO', 'CONSTRAINT', 'CHECK', 'PRIMARY', 'FOREIGN', 'KEY',
+    'REFERENCES', 'UNIQUE', 'DEFAULT', 'INSERT', 'INTO', 'VALUES', 'UPDATE', 'SET', 'DELETE',
+    'TRIGGER', 'FOR', 'AFTER', 'BEFORE', 'INSTEAD', 'OF', 'BEGIN', 'ROLLBACK', 'TRAN',
+    'TRANSACTION', 'RAISERROR', 'THROW', 'DECLARE', 'IF', 'RETURN', 'INSERTED', 'DELETED',
+    'NEW', 'OLD', 'CHAR', 'VARCHAR', 'NVARCHAR', 'NVACHAR', 'TEXT', 'INT', 'INTEGER', 'FLOAT',
+    'REAL', 'MONEY', 'NUMERIC', 'SMALLDATETIME', 'DATETIME', 'BIT',
+  ]);
+
+  const idSet = new Set();
+  const idRegex = /\b([A-Za-z_][A-Za-z0-9_]*)\b/g;
+  while ((m = idRegex.exec(masked)) !== null) {
+    const tok = m[1];
+    if (tok.startsWith('__UIT_STR_')) continue;
+    if (!SQL_STOPWORDS.has(tok.toUpperCase())) {
+      idSet.add(tok);
+    }
+  }
+
+  return {
+    numbers: [...numbersSet].sort((a, b) => a - b),
+    strings: [...new Set(strings)],
+    dates: [...new Set(dates)],
+    years: [...years].sort((a, b) => a - b),
+    identifiers: [...idSet],
+  };
+}
+
+export function extractDifferentialProbes(oracleSqlList, userSql) {
+  const oracleList = Array.isArray(oracleSqlList) ? oracleSqlList : [oracleSqlList];
+  const oracleTokens = oracleList.map(extractSingleSqlTokens);
+  const userTokens = extractSingleSqlTokens(userSql);
+
+  const allNumbers = new Set();
+  const oracleStrings = new Set();
+  const allStrings = new Set();
+  const allDates = new Set();
+  const allYears = new Set();
+  const allIdentifiers = new Set();
+
+  for (const ot of oracleTokens) {
+    ot.numbers.forEach((x) => allNumbers.add(x));
+    ot.strings.forEach((x) => {
+      oracleStrings.add(x);
+      allStrings.add(x);
+    });
+    ot.dates.forEach((x) => allDates.add(x));
+    ot.years.forEach((x) => allYears.add(x));
+    ot.identifiers.forEach((x) => allIdentifiers.add(x));
+  }
+
+  const userOnlyNumbers = [];
+  const userOnlyStrings = [];
+
+  for (const x of userTokens.numbers) {
+    if (!allNumbers.has(x)) userOnlyNumbers.push(x);
+    allNumbers.add(x);
+  }
+  for (const x of userTokens.strings) {
+    if (!oracleStrings.has(x)) userOnlyStrings.push(x);
+    allStrings.add(x);
+  }
+  userTokens.dates.forEach((x) => allDates.add(x));
+  userTokens.years.forEach((x) => allYears.add(x));
+  userTokens.identifiers.forEach((x) => allIdentifiers.add(x));
+
+  const sortedNums = [...allNumbers].sort((a, b) => a - b);
+
+  const intProbeSet = new Set([-1, 0, 1]);
+  for (let i = 0; i < sortedNums.length; i++) {
+    const c = sortedNums[i];
+    const base = Math.round(c);
+    intProbeSet.add(base - 1);
+    intProbeSet.add(base);
+    intProbeSet.add(base + 1);
+    if (Math.abs(base) >= 100) {
+      intProbeSet.add(base - 10);
+      intProbeSet.add(base + 10);
+    }
+    if (i + 1 < sortedNums.length) {
+      const mid = Math.round((c + sortedNums[i + 1]) / 2);
+      intProbeSet.add(mid);
+    }
+  }
+
+  const floatProbeSet = new Set([-1, -0.01, 0, 0.01, 1]);
+  for (let i = 0; i < sortedNums.length; i++) {
+    const c = sortedNums[i];
+    floatProbeSet.add(Number((c - 1).toFixed(4)));
+    floatProbeSet.add(Number((c - 0.05).toFixed(4)));
+    floatProbeSet.add(Number((c - 0.001).toFixed(4)));
+    floatProbeSet.add(Number(c.toFixed(4)));
+    floatProbeSet.add(Number((c + 0.001).toFixed(4)));
+    floatProbeSet.add(Number((c + 0.05).toFixed(4)));
+    floatProbeSet.add(Number((c + 1).toFixed(4)));
+    if (i + 1 < sortedNums.length) {
+      floatProbeSet.add(Number(((c + sortedNums[i + 1]) / 2).toFixed(4)));
+    }
+  }
+
+  const stringProbeSet = new Set(['', '__GIA_TRI_LA__']);
+  for (const s of allStrings) {
+    stringProbeSet.add(s);
+    if (s.length > 0) {
+      stringProbeSet.add(`${s} `);
+      stringProbeSet.add(s.toUpperCase());
+      stringProbeSet.add(s.toLowerCase());
+    }
+  }
+
+  const dateProbeSet = new Set();
+  for (const d of allDates) {
+    dateProbeSet.add(shiftIsoDate(d, -1));
+    dateProbeSet.add(d);
+    dateProbeSet.add(shiftIsoDate(d, 1));
+  }
+  for (const y of allYears) {
+    dateProbeSet.add(`${y - 1}-12-31`);
+    dateProbeSet.add(`${y}-01-01`);
+    dateProbeSet.add(`${y}-06-15`);
+    dateProbeSet.add(`${y}-12-31`);
+    dateProbeSet.add(`${y + 1}-01-01`);
+  }
+
+  return {
+    numbers: sortedNums,
+    intProbes: [...intProbeSet].sort((a, b) => a - b),
+    floatProbes: [...floatProbeSet].sort((a, b) => a - b),
+    strings: [...allStrings],
+    oracleStrings: [...oracleStrings],
+    stringProbes: [...stringProbeSet],
+    dates: [...allDates],
+    dateProbes: [...dateProbeSet],
+    years: [...allYears].sort((a, b) => a - b),
+    identifiers: [...allIdentifiers],
+    userOnlyNumbers,
+    userOnlyStrings,
+  };
+}
