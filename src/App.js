@@ -1,5 +1,5 @@
 import { html, useState, useEffect, useMemo, useRef, useCallback } from './utils/html.js?v=4';
-import { EXAMS, EXAM_MAP } from './data/exams/index.js';
+import { EXAMS, EXAM_MAP } from './data/exams/index.js?v=6';
 import {
   runUserQueryOnSample,
   gradeQuestion,
@@ -13,12 +13,12 @@ import {
   savePrefs,
   exportProgressJson,
 } from './utils/storage.js';
-import { ExamSidebar, computeExamScore } from './components/ExamSidebar.js?v=4';
+import { ExamSidebar, computeExamScore } from './components/ExamSidebar.js?v=6';
 import { QuestionNavigator } from './components/QuestionNavigator.js?v=5';
 import { SchemaViewerTab, SampleDataTab } from './components/SchemaAndDataTabs.js?v=4';
 import { MonacoSqlEditor } from './components/MonacoSqlEditor.js?v=4';
 import { OutputConsole } from './components/OutputConsole.js?v=4';
-import { ExamSummaryModal, OverviewModal } from './components/ExamModals.js?v=4';
+import { ExamSummaryModal, OverviewModal } from './components/ExamModals.js?v=6';
 
 const TYPE_BADGE = {
   DDL: 'bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/30',
@@ -375,7 +375,7 @@ export function App() {
   };
 
   const handleResetAllProgress = () => {
-    if (confirm('Xóa toàn bộ bài làm và điểm số của tất cả 32 bộ đề?')) {
+    if (confirm(`Xóa toàn bộ bài làm và điểm số của tất cả ${EXAMS.length} bộ đề?`)) {
       setProgress({});
       saveProgress({});
       setCode('');
@@ -395,7 +395,7 @@ export function App() {
         <div className="flex items-center gap-2.5 min-w-0">
           <button
             onClick=${() => setSidebarOpen((v) => !v)}
-            title="Ẩn / Hiện danh sách 32 bộ đề"
+            title=${`Ẩn / Hiện danh sách ${EXAMS.length} bộ đề`}
             className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-obsidian-850 hover:border-indigo-400 text-slate-600 dark:text-slate-300"
           >
             <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -420,7 +420,7 @@ export function App() {
                 />
               </div>
               <div className="text-[10.5px] text-slate-500 dark:text-slate-400 hidden sm:block">
-                32 Bộ Đề Thực Hành CSDL (288 câu · Chấm Differential)
+                ${EXAMS.length} Bộ Đề Thực Hành CSDL (${EXAMS.length * 9} câu · Chấm Differential)
               </div>
             </div>
           </div>
@@ -503,10 +503,10 @@ export function App() {
 
           <button
             onClick=${() => setShowOverview(true)}
-            title="Bảng tổng quan 32 bộ đề & Sao lưu tiến độ"
+            title=${`Bảng tổng quan ${EXAMS.length} bộ đề & Sao lưu tiến độ`}
             className="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-obsidian-850 hover:border-indigo-400 text-slate-700 dark:text-slate-200"
           >
-            32 Đề
+            ${EXAMS.length} Đề
           </button>
 
           <!-- Dark / Light Mode Toggle -->

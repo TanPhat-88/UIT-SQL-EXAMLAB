@@ -1,5 +1,5 @@
-import { ReactDOM, html } from './utils/html.js?v=4';
-import { App } from './App.js?v=5';
+import { ReactDOM, html } from './utils/html.js?v=6';
+import { App } from './App.js?v=6';
 
 const rootEl = document.getElementById('root');
 

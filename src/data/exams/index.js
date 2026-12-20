@@ -1,6 +1,8 @@
 import { EXAMS as LT01_04 } from './lt01_04.js';
 import { EXAMS as LT05_08 } from './lt05_08.js';
 import { EXAMS as LT09_12 } from './lt09_12.js';
+import { EXAMS as LT13_17 } from './lt13_17.js';
+import { EXAMS as LT18_22 } from './lt18_22.js';
 import { EXAMS as HC01_04 } from './hc01_04.js';
 import { EXAMS as HC05_08 } from './hc05_08.js';
 import { EXAMS as HC09_12 } from './hc09_12.js';
@@ -11,6 +13,8 @@ export const EXAMS = [
   ...LT01_04,
   ...LT05_08,
   ...LT09_12,
+  ...LT13_17,
+  ...LT18_22,
   ...HC01_04,
   ...HC05_08,
   ...HC09_12,

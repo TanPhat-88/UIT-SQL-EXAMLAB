@@ -1,9 +1,9 @@
-# UIT SQL ExamLab — Phòng Thi & Luyện 32 Bộ Đề Thực Hành CSDL (IT004)
+# UIT SQL ExamLab — Phòng Thi & Luyện 42 Bộ Đề Thực Hành CSDL (IT004)
 
 ![Zero Build](https://img.shields.io/badge/Zero--Build-HTML%20%2B%20ES%20Modules-6366f1?style=flat-square)
 ![SQLite WASM](https://img.shields.io/badge/Engine-SQLite%20WebAssembly%20(sql.js)-059669?style=flat-square)
-![Exams](https://img.shields.io/badge/Bộ%20đề-32%20Đề%20(288%20Câu)-e11d48?style=flat-square)
-![Verified](https://img.shields.io/badge/Self--Test-288%2F288%20Pass-10b981?style=flat-square)
+![Exams](https://img.shields.io/badge/Bộ%20đề-42%20Đề%20(378%20Câu)-e11d48?style=flat-square)
+![Verified](https://img.shields.io/badge/Self--Test-378%2F378%20Pass-10b981?style=flat-square)
 ![Theme](https://img.shields.io/badge/UI-Dark%20%2B%20Light%20Mode-0f172a?style=flat-square)
 
 Ứng dụng web luyện đề thi thực hành và chấm chữa SQL tự động dành riêng cho môn **Cơ sở dữ liệu (IT004 — Khoa Hệ thống Thông tin, ĐH CNTT – UIT)**.
@@ -14,8 +14,8 @@ Khác với các công cụ luyện từng dạng riêng lẻ, **UIT SQL ExamLab
 
 ## Tính năng nổi bật
 
-- **32 Bộ đề thực chiến (288 câu hỏi, 32 lược đồ CSDL riêng biệt):**
-  - **12 Bộ Đề Chuẩn UIT (`LT01` – `LT12`):** Bám sát 100% cấu trúc và độ khó đề thi thực hành HK1 2024–2025 của Khoa HTTT – UIT.
+- **42 Bộ đề thực chiến (378 câu hỏi, 42 lược đồ CSDL riêng biệt):**
+  - **22 Bộ Đề Chuẩn UIT (`LT01` – `LT22`):** Bám sát 100% cấu trúc và độ khó đề thi thực hành HK1 2024–2025 của Khoa HTTT – UIT.
   - **20 Bộ Đề Nâng Cao Hardcore (`HC01` – `HC20`):** Giữ nguyên form UIT nhưng nâng cấp độ khó tối đa với **Self-FK**, **Circular-FK**, **Composite FK**, **Multi-table CHECK**, **Trigger trùng lịch (Interval Overlap)**, **Trigger cập nhật dây chuyền đa cột**, **Fan-trap `LEFT JOIN`**, **Top 1 mỗi nhóm**, và **so sánh `AVG` / tỷ lệ %**.
 - **Chế độ Phòng Thi 75 phút & Chấm cả đề:**
   - Chuyển đổi tức thì giữa **Ôn luyện** (có Gợi ý, Cạm bẫy UIT, Đáp án chuẩn) và **Thi thật 75p** (tự động khóa toàn bộ gợi ý/đáp án, bật đồng hồ đếm ngược).
@@ -49,15 +49,15 @@ Nhấp đúp vào file **`start.bat`** — ứng dụng sẽ tự mở trình du
 
 ### Chạy thủ công qua Terminal (Windows / macOS / Linux)
 ```bash
-python -m http.server 5174
+python server.py 5174
 ```
 Sau đó truy cập: `http://localhost:5174`
 
 ---
 
-## Danh mục 32 Bộ đề
+## Danh mục 42 Bộ đề
 
-### Bộ Chuẩn UIT — 12 Đề (`LT01` – `LT12`)
+### Bộ Chuẩn UIT — 22 Đề (`LT01` – `LT22`)
 | Mã đề | CSDL | Chủ đề | Điểm nhấn |
 | :---: | :---: | :--- | :--- |
 | `LT01` | `QLST` | Cho thuê sân thể thao | `CHECK` 2 cột ngày · Trigger `INSERT SUM` · `EXCEPT` · `LEFT JOIN` 2 bảng |
@@ -72,6 +72,16 @@ Sau đó truy cập: `http://localhost:5174`
 | `LT10` | `QLTV` | Thư viện cho thuê sách | Trigger `DELETE SUM` · `EXCEPT` · `LEFT JOIN` 3 bảng · `HAVING >= 2` → `MAX` |
 | `LT11` | `QLGM` | Trung tâm thể hình (Gym) | Trigger `INSERT` so sánh ngày 2 bảng · `INTERSECT` · `MAX` → `SUM >` |
 | `LT12` | `QLDL` | Quản lý tour du lịch | `CHECK` kéo theo · Trigger `UPDATE SUM` (cả `INSERTED` & `DELETED`) · `MIN` → `HAVING >= 2` |
+| `LT13` | `QLNX` | Nhà xe khách liên tỉnh | Trigger `INSERT SL*DonGia` (Multi-Oracle) · `INTERSECT` 2 tuyến · `MAX` → `SUM >` |
+| `LT14` | `QLNTB` | Nhà thuốc bán lẻ | Trigger `INSERT SUM` · `EXCEPT` · Phép chia ngược `15/10/2025` · `MIN` → `SUM <` |
+| `LT15` | `QLSP` | Spa & chăm sóc sắc đẹp | Trigger `DELETE SUM` · `INTERSECT` · `LEFT JOIN` khách VIP · `HAVING >= 2` → `MIN` |
+| `LT16` | `QLTXM` | Cửa hàng sửa chữa xe máy | `CHECK` 2 cột ngày · Trigger `UPDATE SL*DonGia` (Multi-Oracle) · `EXCEPT` · `MAX` → `SUM >` |
+| `LT17` | `QLGC` | Giặt ủi công nghiệp | `CHECK` số thực · Trigger `INSERT SUM` · Phép chia ngược `20/10/2025` · `HAVING >= 2` → `MAX` |
+| `LT18` | `QLSTU` | Studio chụp ảnh & quay phim | Trigger `DELETE SUM` · `EXCEPT` · Phép chia gói chụp · `MIN` → `SUM <` |
+| `LT19` | `QLNS` | Nhà sách & văn phòng phẩm | Trigger `INSERT` so sánh ngày liên bảng · `INTERSECT` · `LEFT JOIN` · `MAX` → `SUM >` |
+| `LT20` | `QLTN` | Trung tâm tin học & chứng chỉ | Trigger `UPDATE SUM` · `EXCEPT` · Phép chia lớp học · `HAVING >= 2` → `MIN` |
+| `LT21` | `QLPKM` | Phòng khám chuyên khoa mắt | `CHECK` độ cận · Trigger `INSERT SL*DonGia` (Multi-Oracle) · Phép chia ngược `01/11/2025` |
+| `LT22` | `QLVP` | Cho thuê văn phòng làm việc | `CHECK` kéo theo · Trigger `DELETE SUM` · `EXCEPT` · `MIN` → `HAVING >= 2` |
 
 ### Bộ Nâng Cao Hardcore — 20 Đề (`HC01` – `HC20`)
 - **`HC01` (`QLHK`):** Hàng không — Trigger sức chứa, `INTERSECT`+`EXCEPT`, Top 1 mỗi loại dịch vụ.
@@ -102,6 +112,7 @@ Sau đó truy cập: `http://localhost:5174`
 ```text
 UIT-SQL-ExamLab/
 ├── index.html                   # Entry HTML (Be Vietnam Pro + TailwindCSS + Monaco + sql.js)
+├── server.py                    # Dual-stack Python HTTP server kèm Cache-Control: no-store
 ├── start.bat                    # Script khởi chạy nhanh trên Windows (port 5174)
 ├── vendor/                      # Thư viện local offline (React 18, HTM, Tailwind, sql-wasm)
 └── src/
@@ -110,8 +121,8 @@ UIT-SQL-ExamLab/
     ├── components/              # ExamSidebar, QuestionNavigator, SchemaAndDataTabs, MonacoSqlEditor, OutputConsole, ExamModals
     ├── engine/                  # T-SQL Transpiler v2, Differential Core, Web Worker & 4 module chấm DDL/CHECK/TRIGGER/SELECT
     ├── data/
-    │   ├── exams/               # 8 module dữ liệu cho 32 bộ đề (lt01_04..hc17_20 + index.js)
-    │   ├── verifyExamFile.mjs   # Automated test suite kiểm chứng 288/288 đáp án chuẩn
+    │   ├── exams/               # 10 module dữ liệu cho 42 bộ đề (lt01_04..lt18_22, hc01_04..hc17_20 + index.js)
+    │   ├── verifyExamFile.mjs   # Automated test suite kiểm chứng 378/378 đáp án chuẩn
     │   └── deepAudit.mjs        # Deep invariant & adversarial true-negative audit
     └── utils/                   # html.js, storage.js
 ```
@@ -121,7 +132,7 @@ UIT-SQL-ExamLab/
 ## Kiểm thử tự động (Yêu cầu Node.js)
 
 ```bash
-# Kiểm thử toàn bộ 32 đề (288 câu hỏi) trên SQLite WebAssembly
+# Kiểm thử toàn bộ 42 đề (378 câu hỏi) trên SQLite WebAssembly
 node src/data/verifyExamFile.mjs --all
 
 # Chạy Deep Audit (nhất quán seed/CHECK, no-op trigger & adversarial true-negatives)

@@ -73,7 +73,7 @@ export function ExamSidebar({
       <div className="p-3.5 border-b border-slate-200 dark:border-slate-800/80 space-y-3">
         <div className="p-3 rounded-xl bg-gradient-to-br from-indigo-50 via-white to-violet-50 dark:from-indigo-950/50 dark:via-obsidian-850 dark:to-violet-950/40 border border-indigo-200/70 dark:border-indigo-500/20">
           <div className="flex items-center justify-between text-xs mb-1.5">
-            <span className="font-semibold text-slate-700 dark:text-slate-200">Tiến độ luyện 32 bộ đề</span>
+            <span className="font-semibold text-slate-700 dark:text-slate-200">Tiến độ luyện ${exams.length} bộ đề</span>
             <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">
               ${stats.totalSolved}/${stats.totalQuestions} câu
             </span>

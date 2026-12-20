@@ -163,10 +163,10 @@ export function OverviewModal({
         <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/80 dark:bg-obsidian-850">
           <div>
             <div className="text-base font-bold text-slate-900 dark:text-white">
-              Bảng tổng quan 32 Bộ Đề Thực Hành UIT (288 câu)
+              Bảng tổng quan ${exams.length} Bộ Đề Thực Hành UIT (${exams.length * 9} câu)
             </div>
             <div className="text-xs text-slate-500 dark:text-slate-400">
-              12 Đề Chuẩn Form 2024–2025 (LT01–LT12) + 20 Đề Nâng Cao Hardcore (HC01–HC20)
+              ${exams.filter((e) => e.tier === 'standard').length} Đề Chuẩn Form 2024–2025 + ${exams.filter((e) => e.tier === 'hardcore').length} Đề Nâng Cao Hardcore
             </div>
           </div>
           <button
