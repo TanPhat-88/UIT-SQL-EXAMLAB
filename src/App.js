@@ -1,5 +1,5 @@
 import { html, useState, useEffect, useMemo, useRef, useCallback } from './utils/html.js?v=4';
-import { EXAMS, EXAM_MAP } from './data/exams/index.js?v=6';
+import { EXAMS, EXAM_MAP } from './data/exams/index.js?v=7';
 import {
   runUserQueryOnSample,
   gradeQuestion,
